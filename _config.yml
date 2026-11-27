@@ -28,3 +28,6 @@ footer-links-active:
   github: true
   linkedin: true
   email: true
+
+exclude:
+  - CLAUDE.md
