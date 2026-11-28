@@ -8,27 +8,39 @@ permalink: /projects/
 
 ## Agentic AI
 
-### MatchDay — World Cup 2026 AI Assistant
+### MatchDay — AI Football Companion
 
-**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, GCP Cloud Run, Discovery Engine
+**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, MongoDB MCP, GCP Cloud Run, Discovery Engine
 
-Built for the **Google Cloud Rapid Agent Hackathon** (MongoDB partner track). Multi-tool AI agent handling live match data, trip planning, fantasy predictions, match reminders, and head-to-head history through a single chat interface. Custom tool-calling loop with 13+ tools, RAG via Discovery Engine, persistent state in MongoDB Atlas via MCP server. Deployed on Cloud Run.
+Conversational agent for football fans, originally built for the **Google Cloud Rapid Agent Hackathon** (MongoDB partner track). Answers any football question with grounded Google Search, recaps all 104 matches of World Cup 2026 with a full results bracket, follows teams through the MongoDB MCP server, and guides fans to host stadiums with Discovery Engine RAG. Custom tool-calling loop with 21 tools, retries with backoff, and validated data. Venue retrieval was evaluated on 28 hand-labeled queries, raising hit@2 from 0.583 to 0.917.
 
-**Live Demo:** [wc2026-agent-623255749732.us-central1.run.app](https://wc2026-agent-623255749732.us-central1.run.app/)
+**Live Demo:** [matchday-901040990547.us-central1.run.app](https://matchday-901040990547.us-central1.run.app/)
 
 [Learn More →](/projects/matchday/)
 
 ---
 
-### Courtside — AI Sports Assistant
+### SkillBridge — Skill Gap Analysis with CrewAI
 
-**Tech Stack:** Python, FastAPI, Gemini 2.5 Flash, PostgreSQL, RAG
+**Tech Stack:** Python, CrewAI Flows, Groq (Llama 3.3 70B, Llama 3.1 8B), Serper, Pydantic, Gradio
 
-Production-deployed AI assistant with agentic tool calling and on-demand RAG. Features live sports data across 20+ leagues, Wikipedia-based RAG for deep questions, timezone-aware email reminders, and preference-based personalization. Tool-calling loop built manually without LangChain.
+Paste a job description and upload a resume. Two CrewAI teams of agents extract skills from each side, Python scores and prioritizes the gaps, and a research-and-curate step recommends one online course per gap. Mixes models for reliable tool calling and enforces the one-course-per-gap rule in Python.
 
-**Live Demo:** [courtside-1uqy.onrender.com](https://courtside-1uqy.onrender.com)
+**Live Demo:** [huggingface.co/spaces/AnimeshK509/skillbridge](https://huggingface.co/spaces/AnimeshK509/skillbridge)
 
-[Learn More →](/projects/courtside/) | [GitHub →](https://github.com/Animesh452/Courtside)
+[Learn More →](/projects/skillbridge/) | [GitHub →](https://github.com/Animesh452/skillbridge)
+
+---
+
+### DebateClub — Multi-Agent Debate with LLM Judges
+
+**Tech Stack:** Python, AutoGen, Gemini 2.5 Flash (Vertex AI), Pydantic, Gradio
+
+Two AutoGen agents argue opposite sides of a resolution over several rounds. A two-stage judge (a Scorer, then a Verdict agent with Pydantic-validated JSON) scores each round, Python keeps the tally, and a Final Judge writes the overall verdict. Documents its own LLM-as-judge position bias.
+
+**Live Demo:** [huggingface.co/spaces/AnimeshK509/debateclub](https://huggingface.co/spaces/AnimeshK509/debateclub)
+
+[Learn More →](/projects/debateclub/)
 
 ---
 
@@ -50,7 +62,7 @@ End-to-end ML system for customer support triage. Fine-tuned DistilBERT (99.9% a
 
 **Focus:** RAG ranking for semi-structured data
 
-Designed a weighted reranking pipeline combining dense embeddings, BM25 lexical matching, and structural similarity for table-based QA. Evaluated on NQ-Tables with BEIR benchmarks.
+Team project on a weighted reranking pipeline that combines dense embeddings, BM25 lexical matching and structural similarity for table-based QA, evaluated on NQ-Tables with BEIR benchmarks. My part was corpus chunking and evaluation.
 
 [Learn More →](/projects/stab-rag/)
 
@@ -98,9 +110,9 @@ Explored facial emotion recognition techniques using CNN-based models and featur
 
 ### E-commerce Recommendation System
 
-**Tech Stack:** Machine Learning, Recommendation Systems
+**Tech Stack:** Python, scikit-learn, FastAPI, Docker, AWS ECS Fargate
 
-Developed a recommendation pipeline using collaborative and content-based filtering approaches.
+End-to-end recommender combining collaborative filtering (Truncated SVD), content-based filtering (TF-IDF) and an adaptive hybrid, served through FastAPI with an A/B testing framework, significance tests and a monitoring layer. Containerized and deployed to AWS ECS Fargate for testing.
 
 [Learn More →](/projects/ecom-recommendation-system/)
 
@@ -112,7 +124,7 @@ Developed a recommendation pipeline using collaborative and content-based filter
 
 **Tech Stack:** Python, FastAPI, Groq, Llama 3.3 70B, Neon PostgreSQL, Render
 
-GitHub good-first-issue finder with a four-dimension scoring pipeline (skill match, repo health, competition, freshness) and LLM reranking via Groq. Persistent skill profiles and saved issues in Neon PostgreSQL. Built with OpenAI Codex.
+GitHub good-first-issue finder with a four-dimension scoring pipeline (skill match, repo health, competition, freshness) and LLM reranking via Groq. Persistent skill profiles and saved issues in Neon PostgreSQL. Vibe-coded with OpenAI Codex.
 
 **Live Demo:** [goodfirstfindr.onrender.com](https://goodfirstfindr.onrender.com)
 
@@ -122,9 +134,9 @@ GitHub good-first-issue finder with a four-dimension scoring pipeline (skill mat
 
 ### Recon — Automated Job Search Pipeline
 
-**Tech Stack:** Python, LLM APIs, web automation, human-in-the-loop review
+**Tech Stack:** Python, LiteLLM, Ollama (Qwen 2.5 14B), SQLite, Google Sheets API, Apify, LaTeX
 
-Built an applied AI pipeline for automated job discovery, LLM-based screening, resume tailoring, and human-reviewed role triage.
+Daily pipeline that scrapes LinkedIn, Indeed, Greenhouse and Lever, screens each job with a local LLM (yes / no / maybe plus a reason), and drafts a tailored LaTeX resume and outreach messages only for jobs approved in a Google Sheet. Sending always stays manual.
 
 [Learn More →](/projects/recon/)
 

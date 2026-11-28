@@ -1,69 +1,95 @@
 ---
 layout: page
-title: MatchDay — World Cup 2026 AI Assistant
+title: MatchDay — AI Football Companion
 permalink: /projects/matchday/
 ---
 
-# MatchDay — World Cup 2026 AI Assistant
+# MatchDay — AI Football Companion
 
-**Live Demo:** [wc2026-agent-623255749732.us-central1.run.app](https://wc2026-agent-623255749732.us-central1.run.app/)  
-**Built for:** Google Cloud Rapid Agent Hackathon — MongoDB Partner Track  
+**Live Demo:** [matchday-901040990547.us-central1.run.app](https://matchday-901040990547.us-central1.run.app/)  
+**World Cup 2026 results page:** [/results](https://matchday-901040990547.us-central1.run.app/results)  
+**Originally built for:** Google Cloud Rapid Agent Hackathon — MongoDB Partner Track  
 **Built solo**
 
 ## Overview
-A multi-tool conversational AI agent that handles the full fan experience for FIFA World Cup 2026 — live match data, trip planning, fantasy predictions, match reminders, and head-to-head history, all through a single chat interface.
+A conversational AI agent for football fans. Ask about any league, club, player or transfer, relive every result of the FIFA World Cup 2026, follow teams, and get guides to the World Cup host stadiums. It started as a World Cup 2026 assistant and has since grown into a general football companion.
 
 ## Architecture
-User (Browser)
+Browser (chat + results page)
 ↓
-FastAPI Backend (Cloud Run)
+FastAPI on Cloud Run
 ↓
-Gemini 3.1 Pro Preview — Custom Tool-Calling Loop
-├── ESPN API          → Live schedules, results, standings
-├── MongoDB MCP       → User state, reminders, predictions
-├── Discovery Engine  → Venue knowledge base (RAG)
-└── Google Search     → News, head-to-head queries
-↓
-Background Worker (asyncio) → Email reminders via Brevo SMTP
+Custom agent loop — Gemini via Vertex AI, 21 tools
+├── World Cup snapshot (JSON) → all 104 matches of World Cup 2026
+├── Gemini + Google Search grounding → general football, head-to-head
+├── Discovery Engine → host stadium guides (RAG)
+├── MongoDB MCP server → MongoDB Atlas (follows, reminders, predictions)
+└── ESPN API → fixtures
+
+| Capability | Backend |
+|------------|---------|
+| World Cup 2026 results | Static JSON snapshot built from ESPN |
+| General football, head-to-head | Gemini with Google Search grounding |
+| Venue guides | Google Cloud Discovery Engine |
+| Follows, reminders, predictions | MongoDB Atlas via the MongoDB MCP server |
+| Fixtures | ESPN public API |
 
 ## Features
-- **Live match data** — schedules, results, standings from ESPN's live API
-- **Team following** — persistent preferences stored in MongoDB Atlas via MCP server
-- **Match reminders** — natural language reminder setting, delivered via email
-- **Trip planning** — itineraries chaining match schedules with venue knowledge from Discovery Engine RAG
-- **Fantasy predictions** — predict scores, get scored when results arrive (3pts exact, 1pt correct winner), compete on a leaderboard
-- **Head-to-head queries** — historical matchup data via Gemini's grounded Google Search
-- **Conversation memory** — context persists across turns within a session
+- **Any football question** — leagues, clubs, players, transfers and news are answered with grounded Google Search. The agent is told to search before saying it doesn't know, and to verify claims about the current state of football in the same turn.
+- **World Cup 2026 recap** — results, a team's run and its knockout path, plus a results page with the full bracket from the round of 32 to the final (extra time and penalties marked) and every group-stage result.
+- **Follow teams** — any real club or national team, saved per user in MongoDB through the MCP server. Made-up teams are refused.
+- **Host city venue guides** — retrieval-augmented answers about World Cup 2026 stadiums: getting there and what's nearby.
+- **Head-to-head records** between any two teams.
+
+Match reminders (with email delivery) and score predictions (3 points for an exact score, 1 for the right winner, with a leaderboard) are implemented but need upcoming fixtures, so for now the agent explains they're coming soon instead of inventing matches.
+
+## Key Design Decisions
+
+**A custom tool-calling loop, no agent framework**  
+21 tools are declared for Gemini through the `google-genai` SDK. Model calls retry rate-limit and server errors with exponential backoff and jitter, and a failed turn is rolled back from the conversation history so a half-finished function call can't break later messages.
+
+**All user state goes through the MongoDB MCP server**  
+The MCP server runs as a Node.js subprocess started with the FastAPI app. Every read and write of user state goes through it, and every call result is checked for errors, so the agent can tell "nothing found" apart from "the call failed".
+
+**Today's date comes from the server, not the model**  
+The system instruction lives in its own file, with today's date and the user ID filled in on every request, so the model never relies on its training data for "today". The app refuses to start if the file or a placeholder is missing, and user IDs are validated because they're inserted into the prompt.
+
+**World Cup data is validated before it's saved**  
+The snapshot script pulls every match from ESPN and only writes the file if it finds exactly 104 matches and every computed winner, including penalty shootouts, agrees with ESPN's own winner flag. The bracket order on the results page is derived from match winners and fails loudly if the rounds don't fit together.
+
+**A hardened public frontend**  
+Replies are rendered with `marked` and sanitized with DOMPurify, both pinned with Subresource Integrity hashes.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| LLM | Gemini 3.1 Pro Preview (Vertex AI) |
+| LLM | Gemini via Vertex AI (`google-genai` SDK) |
 | Agent | Custom Python tool-calling loop |
 | Backend | FastAPI (Python 3.11) |
-| Deployment | Google Cloud Run (containerized) |
-| Database | MongoDB Atlas via MongoDB MCP server |
-| RAG | Google Cloud Discovery Engine |
+| Deployment | Google Cloud Run |
+| User state | MongoDB Atlas via MongoDB MCP server |
+| Retrieval | Google Cloud Discovery Engine |
+| Frontend | HTML, CSS, JavaScript, marked, DOMPurify |
 | Email | Brevo SMTP |
 | Secrets | GCP Secret Manager |
-
-## Key Design Decisions
-
-**Why a custom tool-calling loop over a framework?**  
-Frameworks like LangChain abstract the orchestration layer, making it hard to explain what's happening. Building the loop manually means every step — tool selection, argument parsing, result handling — is visible and debuggable.
-
-**Why MongoDB MCP?**  
-Every user-state operation (follows, reminders, predictions, leaderboard) goes through the MCP server rather than direct DB calls. This keeps the agent layer clean and makes the integration non-trivial — the MCP responses required a custom parser to extract document arrays from the server's structured responses.
-
-**Why Discovery Engine for RAG?**  
-Venue knowledge (stadiums, cities, travel logistics) is static and well-structured — a perfect fit for a managed search index. Discovery Engine handles chunking, indexing, and retrieval without maintaining a custom vector store.
+| Testing | pytest |
 
 ## Results
-- Production deployment on Cloud Run with auto-scaling
-- Persistent multi-user state across sessions via MongoDB Atlas
-- Background reminder worker running every 30 seconds alongside the main API
-- End-to-end fan experience from match tracking to trip planning in one interface
+**Retrieval evaluation.** The venue retrieval was evaluated on 28 hand-labeled queries using the same retrieval function the agent calls: 24 answerable, scored on hit rate, recall and MRR, and 4 out-of-scope, scored on abstention.
+
+At the API's default settings, 10 of 28 queries returned no documents at all. Probing showed Discovery Engine's relevance threshold was discarding correct results for short or loosely worded queries. A sweep across threshold levels led to `LOWEST` in production. Out-of-scope questions are left to Gemini, which is told to decline rather than make things up.
+
+| Threshold | hit@2 | recall@2 | MRR |
+|-----------|-------|----------|-----|
+| API default | 0.583 | 0.569 | 0.583 |
+| `LOWEST` (production) | **0.917** | **0.903** | **0.894** |
+
+@2 is the production cutoff, since the agent receives the top 2 documents.
+
+**Testing.** Unit tests cover the retrieval metrics, ESPN snapshot parsing (against a saved ESPN response), World Cup results filtering, team name aliases and the bracket ordering.
+
+**Deployment.** The demo runs on Cloud Run in low-cost mode (minimum 0 instances), so the first request after an idle period has a cold start, and the chat shows a "waking up" message while it waits.
 
 ---
-**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, GCP Cloud Run, Discovery Engine, ESPN API, Brevo SMTP
+**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, MongoDB MCP, GCP Cloud Run, Discovery Engine, ESPN API, Brevo SMTP

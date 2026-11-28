@@ -6,6 +6,8 @@ permalink: /projects/stab-rag/
 
 # STaB-RAG — Weighted Multi-Signal Retrieval for Semi-Structured Tables
 
+**Team project.** My part was corpus chunking and evaluation. The signal weighting was tuned by a teammate.
+
 ## Tech Stack
 
 **Tech Stack:** Python, Retrieval-Augmented Generation (RAG) pipelines, Dense embeddings, BM25, BEIR/NQ-Tables evaluation
@@ -33,7 +35,7 @@ STaB-RAG is implemented as a multi-stage pipeline:
 
 ### Key Results
 - STaB-RAG consistently improved **early-precision** metrics (notably Recall@1 and NDCG@3), which are critical for retrieval quality in RAG applications.
-- In comparisons on the NQ-Tables dataset, STaB-RAG outperformed dense-only and lexical-only baselines and achieved competitive gains over strong baselines (TAPAS, BIBERT, SPLADE, etc.). Specific metric improvements and ablation details are reported in the project report. :contentReference[oaicite:1]{index=1}
+- In comparisons on the NQ-Tables dataset, STaB-RAG outperformed dense-only and lexical-only baselines and achieved competitive gains over strong baselines (TAPAS, BIBERT, SPLADE, etc.). Specific metric improvements and ablation details are reported in the project report.
 
 ## Learnings
 

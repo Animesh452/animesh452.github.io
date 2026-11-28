@@ -7,7 +7,8 @@ permalink: /projects/ticket-router/
 # Support Ticket Router + Responder
 
 **Live Demo:** [huggingface.co/spaces/AnimeshK509/ticket-router](https://huggingface.co/spaces/AnimeshK509/ticket-router)  
-**Models on HF Hub:** [ticket-category-classifier](https://huggingface.co/AnimeshK509/ticket-category-classifier) · [ticket-priority-classifier](https://huggingface.co/AnimeshK509/ticket-priority-classifier) · [ticket-response-generator-lora](https://huggingface.co/AnimeshK509/ticket-response-generator-lora)
+**Models on HF Hub:** [ticket-category-classifier](https://huggingface.co/AnimeshK509/ticket-category-classifier) · [ticket-priority-classifier](https://huggingface.co/AnimeshK509/ticket-priority-classifier) · [ticket-response-generator-lora](https://huggingface.co/AnimeshK509/ticket-response-generator-lora)  
+**Note:** The demo runs on a free Hugging Face Space, which sleeps when idle. If it shows as paused or sleeping, restart it and give it a minute to load.
 
 ## Overview
 An end-to-end ML system that takes a raw customer support ticket and automatically outputs a category, priority level, and a professional draft response — ready for a human agent to review and send. Handles the first-pass triage and drafting that would otherwise take 2–3 minutes per ticket.

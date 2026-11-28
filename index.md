@@ -93,49 +93,49 @@ title: Home
 
 <section class="portfolio-section portfolio-section--featured" markdown="1">
 
-## 🚀 Featured Projects
+## 🚀 Featured Work
 
 <div class="featured-projects" markdown="1">
 
 <article class="featured-project" markdown="1">
 
-### MatchDay — World Cup 2026 AI Assistant
+### Social Media Pipeline with Human Review — Trinity Tree Psychological Services
 
-**Built for:** Google Cloud Rapid Agent Hackathon (MongoDB partner track)
+**Role:** IT Specialist / Data Scientist *(June 2026 – Present)*
 
-Multi-tool AI agent for the FIFA World Cup 2026 fan experience — live match data, trip planning, fantasy predictions, match reminders, and head-to-head history. Custom tool-calling loop, RAG via Discovery Engine, persistent state via MongoDB MCP. Deployed on Cloud Run.
+Production LangGraph pipeline on Google Cloud that drafts daily posts for LinkedIn, Instagram and Facebook from the practice's own website content. A model from a second provider fact-checks every draft, and a clinician approves it by email before anything publishes. Built with a teammate; I owned the human review gate and the Cloud Run setup. Live with clinical reviewers since September 2026.
 
-**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, GCP Cloud Run, Discovery Engine
+**Tech Stack:** Python, LangGraph, OpenAI, Gemini (Vertex AI), Cloud Run, Firestore, Cloud Scheduler, LangSmith
 
-[Learn More →](/projects/matchday/) | [Live Demo →](https://wc2026-agent-623255749732.us-central1.run.app/)
-
-</article>
-
-<article class="featured-project" markdown="1">
-
-### Support Ticket Router + Responder
-
-**Achievement:** 99.9% classification accuracy, trained on ASU's A100 supercomputer
-
-End-to-end ML system for customer support triage. Fine-tuned DistilBERT for fast classification + Llama 3.2 3B with QLoRA for response generation. Only 0.6% of parameters trained — 37MB adapter vs 6GB full model. Trained via SLURM on ASU Sol.
-
-**Tech Stack:** Python, DistilBERT, Llama 3.2 3B, QLoRA, bitsandbytes, Weights & Biases, SLURM
-
-[Learn More →](/projects/ticket-router/) | [Live Demo →](https://huggingface.co/spaces/AnimeshK509/ticket-router)
+[Read More →](/aboutme/#experience)
 
 </article>
 
 <article class="featured-project" markdown="1">
 
-### Recon — Automated Job Search Pipeline
+### MatchDay — AI Football Companion
 
-**Focus:** Automated job search with LLM-based screening
+**Originally built for:** Google Cloud Rapid Agent Hackathon (MongoDB partner track)
 
-Built an applied AI pipeline for automated job discovery, LLM-based screening, resume tailoring, and human-reviewed role triage.
+Conversational agent for football fans: any football question via grounded Google Search, a full World Cup 2026 recap and results bracket, team follows through the MongoDB MCP server, and host-stadium guides via Discovery Engine RAG. Custom tool-calling loop with 21 tools. Venue retrieval evaluated on 28 hand-labeled queries, raising hit@2 from 0.583 to 0.917.
 
-**Tech Stack:** Python, LLM APIs, web automation, human-in-the-loop review
+**Tech Stack:** Python, FastAPI, Gemini (Vertex AI), MongoDB Atlas, MongoDB MCP, GCP Cloud Run, Discovery Engine
 
-[Learn More →](/projects/recon/)
+[Learn More →](/projects/matchday/) | [Live Demo →](https://matchday-901040990547.us-central1.run.app/)
+
+</article>
+
+<article class="featured-project" markdown="1">
+
+### SkillBridge — Skill Gap Analysis with CrewAI
+
+**Focus:** Multi-agent pipeline with structured output
+
+Job description + resume → prioritized skill gaps → one recommended course per gap. Two CrewAI teams of agents on Groq, orchestrated with CrewAI Flows. Mixes models for reliable tool calling, trims search results to stay under rate limits, and enforces the output count in Python.
+
+**Tech Stack:** Python, CrewAI Flows, Groq (Llama 3.3 70B, Llama 3.1 8B), Serper, Pydantic, Gradio
+
+[Learn More →](/projects/skillbridge/) | [Live Demo →](https://huggingface.co/spaces/AnimeshK509/skillbridge)
 
 </article>
 

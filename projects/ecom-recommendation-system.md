@@ -6,56 +6,77 @@ permalink: /projects/ecom-recommendation-system/
 
 # E-commerce Recommendation System
 
-## Tech Stack
-
-**Tech Stack:** Python, Machine Learning, Collaborative Filtering, Content-Based Filtering
+**GitHub:** [Animesh452/ecommerce-recommendation-system](https://github.com/Animesh452/ecommerce-recommendation-system)
 
 ## Overview
-This project focuses on building a recommendation system for e-commerce platforms to suggest relevant products to users based on their preferences and interaction history. The system explores multiple recommendation strategies and analyzes their strengths and limitations in realistic shopping scenarios.
+An end-to-end ML engineering project: a recommendation engine that combines collaborative filtering, content-based filtering and an adaptive hybrid, served through a FastAPI service with an A/B testing framework and a monitoring layer. It covers data generation, ETL, model training, API serving, experimentation and cloud deployment. It was deployed to AWS ECS Fargate for testing and then torn down, so there is no live demo.
 
-The goal was to understand how personalization can improve user experience and product discovery while balancing accuracy, coverage, and scalability.
+## Architecture
+Synthetic data generator
+↓
+S3 data lake → AWS Glue ETL
+↓
+Model training (local) → CF model + CB data artifacts
+↓
+FastAPI service
+├── A/B testing service
+└── Monitoring service
+↓
+Docker image → Amazon ECR → ECS Fargate → CloudWatch Logs
 
-## Problem
-E-commerce platforms often face challenges such as:
-- Information overload due to large product catalogs
-- Cold-start issues for new users or products
-- Lack of personalization leading to poor engagement
+A client calls a recommendation endpoint. The API either serves the requested model directly or, for A/B requests, routes the user to a model by hashing their user ID. Every response is logged to the experiment and performance trackers, which feed the monitoring and alerting endpoints.
 
-This project addresses these challenges by designing a recommendation pipeline that adapts to user behavior and product attributes.
+## How It Works
 
-## Approach
-The system evaluates and compares different recommendation strategies:
+**Data.** A synthetic dataset modeled on a fictional electronics retailer: 10,000 users, about 1,040 products and 185,141 interactions, with built-in patterns such as brand loyalty and category preferences so the models have something to learn.
 
-- **Collaborative Filtering:**  
-  Uses user–item interaction patterns to recommend products based on similar users or items.
-- **Content-Based Filtering:**  
-  Leverages product attributes and user preferences to suggest similar items.
-- **Hybrid Strategy:**  
-  Combines collaborative and content-based signals to mitigate cold-start limitations.
+**Collaborative filtering.** The user-item matrix is factorized with Truncated SVD (50 latent factors). Offline RMSE 1.984 and MAE 1.562 on a 1–5 rating scale.
 
-Key steps include:
-- Data preprocessing and interaction matrix construction
-- Feature engineering for product similarity
-- Similarity computation and ranking
-- Recommendation generation and evaluation
+**Content-based filtering.** Product vectors are built from TF-IDF on product text plus encoded category, brand and price. User profiles are aggregated from interaction history and ranked by cosine similarity, which handles cold start and gives explainable recommendations.
+
+**Hybrid.** Blends CF and CB scores with weights that depend on how much history a user has:
+
+| User interactions | CF weight | CB weight |
+|-------------------|-----------|-----------|
+| < 5 | 0.4 | 0.6 |
+| 5–9 | 0.6 | 0.4 |
+| ≥ 10 | 0.7 | 0.3 |
+
+**A/B testing.** Users are assigned to a model deterministically by hashing their user ID against a configurable traffic split, so each user sees the same model throughout an experiment. Clicks and purchases are logged separately against the request. Results include CTR, conversion and latency per model, with a chi-square test on CTR and one-way ANOVA on response times. A winner is only declared once every model meets a minimum sample size.
+
+**Monitoring.** A sliding window over the last 1,000 requests tracks latency, errors and throughput, with warning and critical alert thresholds, retraining triggers, cost estimates and a single health score.
+
+## Key Design Decisions
+
+**Exporting plain data instead of pickled classes.**  
+Pickling the content-based model class failed when loading it from other scripts, because pickle stores classes by module path. The model is exported as plain data structures instead, so the API can load it without importing training code.
+
+**Refusing to call a winner too early.**  
+In the demo experiment the hybrid's conversion rate looked higher, but the difference wasn't significant. The framework correctly returned `insufficient_sample_size` instead of picking a winner.
+
+**Scripted deploy and teardown.**  
+One script builds the image, pushes it to ECR and runs it on Fargate. A second script removes every AWS resource, so a test deployment doesn't keep billing.
+
+## Tech Stack
+
+| Layer | Tools |
+|-------|-------|
+| ML | scikit-learn (Truncated SVD, TF-IDF, cosine similarity), pandas, NumPy |
+| Statistics | SciPy (chi-square, one-way ANOVA) |
+| API | FastAPI, Uvicorn, Pydantic |
+| Containers | Docker (multi-stage build), Docker Compose |
+| AWS | S3, Glue, ECR, ECS Fargate, IAM, CloudWatch Logs |
 
 ## Results
-- Successfully generated personalized product recommendations for diverse user profiles.
-- Hybrid approaches improved recommendation coverage compared to single-method strategies.
-- Demonstrated robustness against sparse interaction data in simulated cold-start scenarios.
+**Latency** (measured server-side in local Docker): about 9 ms for collaborative filtering, 13 ms for content-based and 31 ms for the hybrid, which computes both and merges them.
 
-## Learnings
-- Collaborative filtering excels with dense interaction data but struggles with new users/products.
-- Content-based methods provide stability but can lack diversity.
-- Hybrid models balance personalization and robustness more effectively.
-- Evaluation metrics and qualitative analysis are both important for recommendation quality.
+**A/B demo experiment.** The demo simulates 20 requests across 5 users to exercise the framework end to end, not to reach a business conclusion. The latency difference was significant (ANOVA, p < 0.001). The conversion difference was not (p ≈ 0.49), and the framework returned `insufficient_sample_size`.
 
-## Limitations & Future Work
-- Incorporate real-time user feedback for adaptive recommendations.
-- Experiment with matrix factorization and deep learning–based recommenders.
-- Add ranking metrics (e.g., Precision@K, Recall@K, NDCG) for more rigorous evaluation.
-- Extend to session-based and sequence-aware recommendation models.
+**Known limitations.** The project prioritized building the full pipeline, and it says where it takes shortcuts:
+- The API serves simplified CF and CB paths, and some response scores are placeholders rather than outputs of the trained models.
+- Hybrid scores are blended without normalizing CF ratings and CB similarities to one scale, and the weights are hand-set heuristics.
+- Experiments are held in memory, and the monitoring accuracy score and retraining progress are simulated.
+- The data is synthetic.
 
-## Resources
-- Project report / summary — *to be linked*
-- Repo Link — [Ecommerce Recommendation System](https://github.com/Animesh452/ecommerce-recommendation-system.git)
+---
+**Tech Stack:** Python, scikit-learn, pandas, SciPy, FastAPI, Docker, AWS (S3, Glue, ECR, ECS Fargate, CloudWatch)
